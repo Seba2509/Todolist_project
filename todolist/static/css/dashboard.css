@@ -1,0 +1,18 @@
+ body {
+            background-color: #f4f6f9;
+        }
+
+        .dashboard-card {
+            border: none;
+            border-radius: 12px;
+            transition: transform 0.2s;
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .task-count {
+            font-size: 36px;
+            font-weight: bold;
+        }

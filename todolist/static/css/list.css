@@ -1,0 +1,214 @@
+
+/* General Body */
+body {
+    background: linear-gradient(135deg, #eef2ff, #f8f9fa);
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: #263238;
+}
+
+/* Main Container */
+.container-fluid {
+    padding: 20px 25px;
+}
+
+/* Main Heading */
+h2 {
+    color: #c8c6d7 !important;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+/* Form Controls */
+.form-control,
+.form-select {
+    border: 1px solid #c7d2fe;
+    border-radius: 7px;
+    padding: 9px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 5px rgba(99, 102, 241, 0.4);
+}
+
+/* Buttons */
+.btn {
+    border-radius: 6px;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.btn-primary {
+    background: #4f46e5;
+    border-color: #4f46e5;
+}
+
+.btn-primary:hover {
+    background: #9a9aa1;
+}
+
+.btn-secondary {
+    background: #64748b;
+}
+
+.btn-dark {
+    background: #1e293b;
+}
+
+.btn-danger {
+    background: #dc2626;
+}
+
+.btn-info {
+    background: #0891b2;
+    color: white;
+}
+
+.btn-info:hover {
+    background: #0e7490;
+    color: white;
+}
+
+/* Task Card */
+.card {
+    border: none;
+    border-radius: 12px;
+    overflow: hidden;
+    background: white;
+}
+
+.card-header {
+    background: linear-gradient(90deg, #4338ca, #6366f1) !important;
+    padding: 14px;
+}
+
+.card-header h5 {
+    font-weight: 600;
+}
+
+/* Table */
+.table {
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.table thead th {
+    background: #1e293b;
+    color: white;
+    padding: 13px 8px;
+    vertical-align: middle;
+}
+
+.table tbody td {
+    padding: 11px 8px;
+    vertical-align: middle;
+}
+
+/* Table Row Colors */
+.table tbody tr:nth-child(even) {
+    background-color: #eef2ff;
+}
+
+.table tbody tr:nth-child(odd) {
+    background-color: #ffffff;
+}
+
+.table-hover tbody tr:hover {
+    background-color: #dbeafe;
+    transition: 0.2s;
+}
+
+/* Badges */
+.badge {
+    padding: 6px 10px;
+    font-size: 11px;
+    border-radius: 5px;
+}
+
+/* Priority Colors */
+.bg-danger {
+    background-color: #dc2626 !important;
+}
+
+.bg-warning {
+    background-color: #facc15 !important;
+}
+
+.bg-success {
+    background-color: #16a34a !important;
+}
+
+/* Status Colors */
+.bg-secondary {
+    background-color: #64748b !important;
+}
+
+.bg-info {
+    background-color: #38bdf8 !important;
+}
+
+/* Category Badge */
+.bg-primary {
+    background-color: #4f46e5 !important;
+}
+
+/* Action Buttons */
+.table .btn {
+    padding: 5px 10px;
+    font-size: 11px;
+}
+
+/* Pagination */
+.pagination {
+    gap: 5px;
+}
+
+.page-link {
+    color: #4338ca;
+    border-radius: 5px;
+    border: 1px solid #c7d2fe;
+    font-weight: 600;
+}
+
+.page-link:hover {
+    background: #e0e7ff;
+    color: #3730a3;
+}
+
+.page-item.active .page-link {
+    background: #4f46e5;
+    border-color: #4f46e5;
+    color: white;
+}
+
+/* Alerts */
+.alert {
+    border-radius: 8px;
+    border: none;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+
+    .container-fluid {
+        padding: 10px;
+    }
+
+    h2 {
+        font-size: 23px;
+    }
+
+    .table {
+        font-size: 11px;
+    }
+
+    .toolbar {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .btn {
+        margin-bottom: 3px;
+    }
+}
