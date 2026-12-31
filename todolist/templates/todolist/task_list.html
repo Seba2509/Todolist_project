@@ -166,12 +166,12 @@
             </a>
 
         </div>
-        
+        {% if can_manage_all or perms.todolist.change_task %}
         <a href="{% url 'bulk_delete_page' %}"
            class="btn btn-danger btn-sm">
             Bulk Delete
         </a>
-
+        {% endif %}
     </div>
 
     <!-- Task Table -->
