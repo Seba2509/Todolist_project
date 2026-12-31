@@ -75,6 +75,11 @@ class Task(models.Model):
         null=True,
         blank=True
     )
+    class Meta:
+        permissions = [
+            ('view_all_tasks', 'Can view all users tasks'),
+            ('manage_all_tasks', 'Can manage all users tasks'),
+        ]
 
     def __str__(self):
         return self.title

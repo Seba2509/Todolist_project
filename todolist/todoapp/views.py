@@ -1,4 +1,6 @@
-
+from django.contrib.auth.models import User, Group
+from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
 from django.core.paginator import Paginator
 from django.db.models import Q
@@ -9,14 +11,168 @@ from .forms import TaskForm
 from .models import Task, Category, Persons
 
 
-# Task List, Search, Filters and Pagination
-def task_list(request):
+# Check whether user can view all tasks
+def can_view_all_tasks(user):
+
+    return (
+        user.is_superuser or
+        user.has_perm('todolist.view_all_tasks')
+    )
+
+
+# Check whether user can manage all tasks
+def can_manage_all_tasks(user):
+
+    return (
+        user.is_superuser or
+        user.has_perm('todolist.manage_all_tasks')
+    )
+
+
+# Get tasks based on user permission
+def get_user_tasks(user):
 
     tasks = Task.objects.select_related(
         'category'
     ).prefetch_related(
         'persons'
+    ).all()
+
+    if can_view_all_tasks(user):
+        return tasks
+
+    return tasks.filter(
+        persons__name__iexact=user.username
+    ).distinct()
+
+
+# Login View
+def login_page(request):
+
+    if request.user.is_authenticated:
+        return redirect('dashboard')
+
+    if request.method == 'POST':
+
+        username = request.POST.get('username')
+        password = request.POST.get('password')
+
+        user = authenticate(
+            request,
+            username=username,
+            password=password
+        )
+
+        if user is not None:
+
+            login(request, user)
+
+            messages.success(
+                request,
+                'Login successful!'
+            )
+
+            return redirect('dashboard')
+
+        else:
+            messages.error(
+                request,
+                'Invalid username or password!'
+            )
+
+    return render(
+        request,
+        'todolist/login.html'
+    )
+
+# Registration View
+def register_page(request):
+
+    if request.user.is_authenticated:
+        return redirect('dashboard')
+
+    if request.method == 'POST':
+
+        username = request.POST.get('username', '').strip()
+        email = request.POST.get('email', '').strip()
+        password = request.POST.get('password')
+        confirm_password = request.POST.get('confirm_password')
+
+        # Check empty fields
+        if not username or not email or not password:
+            messages.error(request, 'All fields are required!')
+
+        # Check username
+        elif User.objects.filter(username=username).exists():
+            messages.error(request, 'Username already exists!')
+
+        # Check email
+        elif User.objects.filter(email=email).exists():
+            messages.error(request, 'Email already exists!')
+
+        # Check password
+        elif password != confirm_password:
+            messages.error(request, 'Passwords do not match!')
+
+        elif len(password) < 8:
+            messages.error(request, 'Password must contain at least 8 characters!')
+
+        else:
+
+            user = User.objects.create_user(
+                username=username,
+                email=email,
+                password=password
+            )
+
+            # Assign Normal User group
+            normal_group = Group.objects.filter(
+                name='Normal User'
+            ).first()
+
+            if normal_group:
+                user.groups.add(normal_group)
+
+            messages.success(
+                request,
+                'Registration successful! Please login.'
+            )
+
+            return redirect('login')
+
+    return render(
+        request,
+        'todolist/register.html'
+    )
+    
+# Logout View
+def logout_page(request):
+
+    if request.method == 'POST':
+
+        logout(request)
+
+        messages.success(
+            request,
+            'Logout successful!'
+        )
+
+    return redirect('login')
+
+# Task List, Search, Filters and Pagination
+@login_required
+def task_list(request):
+    tasks = get_user_tasks(request.user).order_by('-id')
+    tasks = Task.objects.select_related(
+        'category'
+    ).prefetch_related(
+        'persons'
     ).all().order_by('-id')
+    # authorization
+    if not request.user.is_superuser:
+        tasks=tasks.filter(persons__name__iexact=request.user.username).distinct()
+    
+    
 
     persons = Persons.objects.all().order_by('name')
     categories = Category.objects.all()
@@ -74,6 +230,10 @@ def task_list(request):
         'selected_person': selected_person,
         'priority_choices': Task.PRIORITY_CHOICES,
         'status_choices': Task.STATUS_CHOICES,
+        
+          # Permission variables
+        'can_manage_all': can_manage_all_tasks(request.user),
+        'can_view_all': can_view_all_tasks(request.user),
     }
 
     return render(
@@ -83,6 +243,7 @@ def task_list(request):
     )
 
 # Add New Task
+@login_required
 def add_task(request):
 
     categories = Category.objects.all()
@@ -156,10 +317,13 @@ def add_task(request):
 
 
 # Edit Task
-
+@login_required
 def edit_task(request, id):
-
+    tasks=get_user_tasks(request.user)
     task = get_object_or_404(Task, id=id)
+    if not can_manage_all_tasks(request.user):
+        if not request.user.has_perm('todolist.change_task'):
+            return redirect('task_list')
 
     categories = Category.objects.all()
 
@@ -233,15 +397,32 @@ def edit_task(request, id):
 
 
 # Delete Task
+@login_required
 def delete_task(request, id):
 
-    task = get_object_or_404(Task, id=id)
+    tasks = get_user_tasks(request.user)
+
+    task = get_object_or_404(tasks, id=id)
+
+    if not can_manage_all_tasks(request.user):
+
+        if not request.user.has_perm('todolist.delete_task'):
+            messages.error(
+                request,
+                'You do not have permission to delete tasks!'
+            )
+
+            return redirect('task_list')
 
     if request.method == 'POST':
 
         task.delete()
 
-        messages.success(request, 'Task deleted successfully!')
+        messages.success(
+            request,
+            'Task deleted successfully!'
+        )
+
         return redirect('task_list')
 
     return render(
@@ -252,6 +433,7 @@ def delete_task(request, id):
 
 
 # Bulk Delete Page
+@login_required
 def bulk_delete_page(request):
 
     tasks = Task.objects.all().order_by('-id')
@@ -264,9 +446,10 @@ def bulk_delete_page(request):
 
 
 # Dashboard
+@login_required
 def dashboard(request):
 
-    tasks = Task.objects.all()
+    tasks = get_user_tasks(request.user)
 
     today = timezone.localdate()
 

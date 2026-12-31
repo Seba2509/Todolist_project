@@ -17,6 +17,23 @@
     <link rel="stylesheet" href="{% static 'css/list.css' %}">
 </head>
 
+<div class="d-flex justify-content-end align-items-center gap-3 mb-3">
+
+    <span>
+        Welcome, {{ request.user.username }}
+    </span>
+
+    <form method="POST" action="{% url 'logout' %}">
+        {% csrf_token %}
+
+        <button type="submit" class="btn btn-danger">
+            Logout
+        </button>
+    </form>
+
+</div>
+
+
 <body class="bg-light">
 
 <div class="container-fluid px-4 mt-4">
@@ -149,7 +166,7 @@
             </a>
 
         </div>
-
+        
         <a href="{% url 'bulk_delete_page' %}"
            class="btn btn-danger btn-sm">
             Bulk Delete

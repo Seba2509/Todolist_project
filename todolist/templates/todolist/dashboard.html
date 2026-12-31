@@ -44,15 +44,17 @@
         </a>
 
         <div>
+            
             <a href="{% url 'task_list' %}"
                class="btn btn-outline-light">
                 View Tasks
             </a>
-
+        {% if perms.todolist.add_task %}
             <a href="{% url 'add_task' %}"
                class="btn btn-primary">
                 Add Task
             </a>
+        {% endif %}
         </div>
 
     </div>
@@ -279,7 +281,16 @@
 
                             <td>{{ task.title }}</td>
 
-                            <td>{{ task.assignee }}</td>
+                            
+                            <td>
+    {% for person in task.persons.all %}
+        <span class="badge bg-primary">
+            {{ person.name }}
+        </span>
+    {% empty %}
+        <span class="text-muted">No Assignee</span>
+    {% endfor %}
+</td>
 
                             <!-- Priority -->
                             <td>
@@ -321,10 +332,12 @@
                             <td>{{ task.due_date }}</td>
 
                             <td>
+                                {% if can_manage_all or perms.todolist.change_task %}
                                 <a href="{% url 'edit_task' task.id %}"
                                    class="btn btn-sm btn-primary">
                                     Edit
                                 </a>
+                                {% endif %}
                             </td>
                             
                             
